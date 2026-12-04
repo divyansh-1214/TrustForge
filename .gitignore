@@ -1,3 +1,4 @@
 backend/dist/
 backend/src/generated/prisma/
 temp.md
+graphify-out/

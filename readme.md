@@ -6,11 +6,11 @@ for PII detection/masking and safety-rule processing.
 
 ## Repository layout
 
-| Directory | Purpose | Main technologies |
-| --- | --- | --- |
-| `frontend/` | Web interface and API client | Next.js, React, TypeScript |
-| `backend/` | Organization, project, member, and guardrail APIs | Express, TypeScript, Prisma, PostgreSQL |
-| `backend-ai/` | PII detection/masking and safety service | FastAPI, Presidio, spaCy, Groq |
+| Directory     | Purpose                                           | Main technologies                       |
+| ------------- | ------------------------------------------------- | --------------------------------------- |
+| `frontend/`   | Web interface and API client                      | Next.js, React, TypeScript              |
+| `backend/`    | Organization, project, member, and guardrail APIs | Express, TypeScript, Prisma, PostgreSQL |
+| `backend-ai/` | PII detection/masking and safety service          | FastAPI, Presidio, spaCy, Groq          |
 
 ## Prerequisites
 
@@ -66,34 +66,34 @@ npx prisma validate
 
 The Express API exposes these resource routes:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | API health message |
-| `GET`, `POST` | `/v1/organizations` | List/create organizations |
-| `GET`, `PATCH`, `DELETE` | `/v1/organizations/:id` | Read/update/delete an organization |
-| `GET`, `POST` | `/v1/users` | List/create users |
-| `GET`, `PATCH`, `DELETE` | `/v1/users/:id` | Read/update/delete a user |
-| `GET`, `POST` | `/v1/members` | List/create organization memberships |
-| `GET`, `PATCH`, `DELETE` | `/v1/members/:id` | Read/update/remove a membership |
-| `GET`, `POST` | `/v1/projects` and `/v1/products` | List/create projects |
-| `GET`, `PATCH`, `DELETE` | `/v1/projects/:id` and `/v1/products/:id` | Read/update/delete a project |
-| `GET`, `POST` | `/v1/providers`, `/v1/models`, `/v1/provider-models` | Manage providers, models, and model aliases |
-| `GET`, `PATCH`, `DELETE` | `/:id` under those provider/model routes | Read/update/delete the selected resource |
-| `GET`, `POST` | `/v1/routing-rules` | List/create project routing rules |
-| `GET`, `PATCH`, `DELETE` | `/v1/routing-rules/:id` | Read/update/delete a routing rule |
-| `GET`, `POST` | `/v1/api-keys` | List/create organization or project API keys |
-| `GET`, `PATCH`, `DELETE` | `/v1/api-keys/:id` | Read/update/revoke an API key |
-| `POST`, `GET` | `/v1/guardrail-policies` | Create/list policies |
-| `GET`, `PATCH`, `DELETE` | `/v1/guardrail-policies/:id` | Read/update/delete a policy and its child rules/events |
-| `GET`, `POST` | `/v1/guardrail-detection-rules` | List policy rules or send a prompt to the AI safety service |
-| `POST` | `/v1/guardrail-detection-rules/rules` | Create a detection rule |
-| `PATCH`, `DELETE` | `/v1/guardrail-detection-rules/rules/:id` | Update/delete a detection rule |
-| `GET`, `POST` | `/v1/guardrail-transformation-rules` | List/create transformation rules |
-| `GET`, `PATCH`, `DELETE` | `/v1/guardrail-transformation-rules/:id` | Read/update/delete a transformation rule |
-| `GET`, `POST` | `/v1/guardrail-events` | Query/create immutable guardrail events |
-| `GET`, `POST` | `/v1/usage-logs` | Query/create immutable usage logs |
-| `GET` | `/v1/usage-logs/:id`, `/v1/guardrail-events/:id` | Read a single usage log or guardrail event |
-| `POST` | `/v1/classify` | Classify text using enabled rules for a policy |
+| Method                   | Path                                                 | Purpose                                                     |
+| ------------------------ | ---------------------------------------------------- | ----------------------------------------------------------- |
+| `GET`                    | `/`                                                  | API health message                                          |
+| `GET`, `POST`            | `/v1/organizations`                                  | List/create organizations                                   |
+| `GET`, `PATCH`, `DELETE` | `/v1/organizations/:id`                              | Read/update/delete an organization                          |
+| `GET`, `POST`            | `/v1/users`                                          | List/create users                                           |
+| `GET`, `PATCH`, `DELETE` | `/v1/users/:id`                                      | Read/update/delete a user                                   |
+| `GET`, `POST`            | `/v1/members`                                        | List/create organization memberships                        |
+| `GET`, `PATCH`, `DELETE` | `/v1/members/:id`                                    | Read/update/remove a membership                             |
+| `GET`, `POST`            | `/v1/projects` and `/v1/products`                    | List/create projects                                        |
+| `GET`, `PATCH`, `DELETE` | `/v1/projects/:id` and `/v1/products/:id`            | Read/update/delete a project                                |
+| `GET`, `POST`            | `/v1/providers`, `/v1/models`, `/v1/provider-models` | Manage providers, models, and model aliases                 |
+| `GET`, `PATCH`, `DELETE` | `/:id` under those provider/model routes             | Read/update/delete the selected resource                    |
+| `GET`, `POST`            | `/v1/routing-rules`                                  | List/create project routing rules                           |
+| `GET`, `PATCH`, `DELETE` | `/v1/routing-rules/:id`                              | Read/update/delete a routing rule                           |
+| `GET`, `POST`            | `/v1/api-keys`                                       | List/create organization or project API keys                |
+| `GET`, `PATCH`, `DELETE` | `/v1/api-keys/:id`                                   | Read/update/revoke an API key                               |
+| `POST`, `GET`            | `/v1/guardrail-policies`                             | Create/list policies                                        |
+| `GET`, `PATCH`, `DELETE` | `/v1/guardrail-policies/:id`                         | Read/update/delete a policy and its child rules/events      |
+| `GET`, `POST`            | `/v1/guardrail-detection-rules`                      | List policy rules or send a prompt to the AI safety service |
+| `POST`                   | `/v1/guardrail-detection-rules/rules`                | Create a detection rule                                     |
+| `PATCH`, `DELETE`        | `/v1/guardrail-detection-rules/rules/:id`            | Update/delete a detection rule                              |
+| `GET`, `POST`            | `/v1/guardrail-transformation-rules`                 | List/create transformation rules                            |
+| `GET`, `PATCH`, `DELETE` | `/v1/guardrail-transformation-rules/:id`             | Read/update/delete a transformation rule                    |
+| `GET`, `POST`            | `/v1/guardrail-events`                               | Query/create immutable guardrail events                     |
+| `GET`, `POST`            | `/v1/usage-logs`                                     | Query/create immutable usage logs                           |
+| `GET`                    | `/v1/usage-logs/:id`, `/v1/guardrail-events/:id`     | Read a single usage log or guardrail event                  |
+| `POST`                   | `/v1/classify`                                       | Classify text using enabled rules for a policy              |
 
 List endpoints accept relevant relationship filters such as `organization_id`,
 `project_id`, `policy_id`, `provider_id`, and `user_id`. UUID path and relation
@@ -176,11 +176,11 @@ at `http://localhost:8000/docs`.
 
 Implemented endpoints:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | Service status |
-| `GET` | `/health` | Health status |
-| `POST` | `/mask` | Detect and mask text |
+| Method | Path      | Purpose                                 |
+| ------ | --------- | --------------------------------------- |
+| `GET`  | `/`       | Service status                          |
+| `GET`  | `/health` | Health status                           |
+| `POST` | `/mask`   | Detect and mask text                    |
 | `POST` | `/unmask` | Restore text using an in-memory mapping |
 | `POST` | `/safety` | Validate and sort supplied safety rules |
 
@@ -257,3 +257,13 @@ usage logs. PostgreSQL is required for the backend's Prisma adapter.
 - Do not commit `.env` files, API keys, database passwords, or other secrets.
 - This repository is under active development; some API and AI workflows are
   prototypes and may change.
+
+## Graphify
+
+Graphify is a tool for visualizing and analyzing the data model in the backend.
+
+```bash
+graphify update .
+graphify cluster-only . --no-label
+graphify export html
+```
