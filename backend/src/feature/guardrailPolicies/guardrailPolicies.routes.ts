@@ -21,7 +21,6 @@ guardrailPoliciesRouter.post("/", async (req, res) => {
     description,
     enabled,
     guardrail_detection_rules,
-    guardrail_transformation_rules,
   } = req.body;
 
   if (!isUuid(organization_id) || !isUuid(project_id)) {
@@ -48,16 +47,7 @@ guardrailPoliciesRouter.post("/", async (req, res) => {
       error: "guardrail_detection_rules must be an array of valid detection rules",
     });
   }
-  if (
-    guardrail_transformation_rules !== undefined &&
-    (!isGuardrailRuleArray(guardrail_transformation_rules) ||
-      guardrail_transformation_rules.some((rule) => rule.threshold !== undefined))
-  ) {
-    return res.status(400).json({
-      success: false,
-      error: "guardrail_transformation_rules must be valid transformation rules without threshold",
-    });
-  }
+
 
   try {
     const project = await prisma.projects.findUnique({
@@ -91,22 +81,10 @@ guardrailPoliciesRouter.post("/", async (req, res) => {
             })),
           },
         }),
-        ...(guardrail_transformation_rules !== undefined && {
-          guardrail_transformation_rules: {
-            create: guardrail_transformation_rules.map((rule) => ({
-              type: rule.type.trim(),
-              name: rule.name.trim(),
-              action: rule.action.trim(),
-              ...(rule.enabled !== undefined && { enabled: rule.enabled }),
-              ...(rule.config !== undefined && { config: rule.config }),
-              ...(rule.priority !== undefined && { priority: rule.priority }),
-            })),
-          },
-        }),
+
       },
       include: {
-        guardrail_detection_rules: true,
-        guardrail_transformation_rules: true,
+        guardrail_detection_rules: { include: { guardrail_transformation_rules: true } },
       },
     });
     return res.status(201).json({ success: true, guardrailPolicy });
@@ -132,8 +110,7 @@ guardrailPoliciesRouter.get("/", async (req, res) => {
         ...(projectId && { project_id: projectId }),
       },
       include: {
-        guardrail_detection_rules: true,
-        guardrail_transformation_rules: true,
+        guardrail_detection_rules: { include: { guardrail_transformation_rules: true } },
       },
     });
     return res.json({ success: true, guardrailPolicies });
@@ -154,8 +131,7 @@ guardrailPoliciesRouter.get("/:id", async (req, res) => {
       include: {
         organizations: true,
         projects: true,
-        guardrail_detection_rules: true,
-        guardrail_transformation_rules: true,
+        guardrail_detection_rules: { include: { guardrail_transformation_rules: true } },
         guardrail_events: true,
       },
     });
@@ -192,8 +168,7 @@ guardrailPoliciesRouter.patch("/:id", async (req, res) => {
         ...(enabled !== undefined && { enabled }),
       },
       include: {
-        guardrail_detection_rules: true,
-        guardrail_transformation_rules: true,
+        guardrail_detection_rules: { include: { guardrail_transformation_rules: true } },
       },
     });
     return res.json({ success: true, guardrailPolicy });
@@ -212,7 +187,6 @@ guardrailPoliciesRouter.delete("/:id", async (req, res) => {
     await prisma.$transaction(async (transaction) => {
       await transaction.guardrail_events.deleteMany({ where: { guardrail_policy_id: id } });
       await transaction.guardrail_detection_rules.deleteMany({ where: { policy_id: id } });
-      await transaction.guardrail_transformation_rules.deleteMany({ where: { policy_id: id } });
       await transaction.guardrail_policies.delete({ where: { id } });
     });
     return res.status(204).end();

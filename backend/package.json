@@ -18,8 +18,7 @@
     "db:studio": "prisma studio"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "divyansh-1214",
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",

@@ -262,7 +262,7 @@ const rawOpenApiSpec = {
       ...deleteResource("Delete a detection rule"),
     },
     "/guardrail-transformation-rules": {
-      ...readCollection("List transformation rules", [policyFilter]),
+      ...readCollection("List transformation rules", [{ name: "detection_rule_id", in: "query", schema: { type: "string", format: "uuid" } }]),
       ...createResource("Create a transformation rule", "TransformationRuleInput"),
     },
     "/guardrail-transformation-rules/{id}": {
@@ -525,13 +525,13 @@ const rawOpenApiSpec = {
       TransformationRuleInput: {
         allOf: [
           { $ref: "#/components/schemas/RuleInput" },
-          { type: "object", properties: { policy_id: { type: "string", format: "uuid" } }, required: ["policy_id"] },
+          { type: "object", properties: { detection_rule_id: { type: "string", format: "uuid" } }, required: ["detection_rule_id"] },
         ],
       },
       TransformationRuleUpdate: {
         type: "object",
         properties: {
-          policy_id: { type: "string", format: "uuid" },
+          detection_rule_id: { type: "string", format: "uuid" },
           type: { type: "string" },
           name: { type: "string" },
           action: { type: "string" },
@@ -553,10 +553,7 @@ const rawOpenApiSpec = {
             type: "array",
             items: { $ref: "#/components/schemas/RuleInput" },
           },
-          guardrail_transformation_rules: {
-            type: "array",
-            items: { $ref: "#/components/schemas/RuleInput" },
-          },
+
         },
         required: ["organization_id", "project_id", "name"],
       },

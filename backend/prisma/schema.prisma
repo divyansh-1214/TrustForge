@@ -147,19 +147,18 @@ model guardrail_events {
 }
 
 model guardrail_policies {
-  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organization_id                String                           @db.Uuid
-  project_id                     String                           @unique @db.Uuid
-  name                           String
-  enabled                        Boolean                          @default(true)
-  created_at                     DateTime                         @default(now()) @db.Timestamptz(6)
-  updated_at                     DateTime                         @default(now()) @db.Timestamptz(6)
-  description                    String?
-  guardrail_detection_rules      guardrail_detection_rules[]
-  guardrail_events               guardrail_events[]
-  organizations                  organizations                    @relation(fields: [organization_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  projects                       projects                         @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  guardrail_transformation_rules guardrail_transformation_rules[]
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id           String                      @db.Uuid
+  project_id                String                      @unique @db.Uuid
+  name                      String
+  enabled                   Boolean                     @default(true)
+  created_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  description               String?
+  guardrail_detection_rules guardrail_detection_rules[]
+  guardrail_events          guardrail_events[]
+  organizations             organizations               @relation(fields: [organization_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projects                  projects                    @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([organization_id], map: "idx_guardrail_policies_org")
 }
@@ -216,28 +215,29 @@ model usage_logs {
 }
 
 model guardrail_detection_rules {
-  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  policy_id          String             @db.Uuid
-  type               String
-  name               String
-  action             String
-  enabled            Boolean?           @default(true)
-  threshold          Decimal?           @db.Decimal
-  config             Json?
-  priority           Int?
-  guardrail_policies guardrail_policies @relation(fields: [policy_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_detection_policy")
+  id                             String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  policy_id                      String                          @db.Uuid
+  type                           String
+  name                           String
+  action                         String
+  enabled                        Boolean?                        @default(true)
+  threshold                      Decimal?                        @db.Decimal
+  config                         Json?
+  priority                       Int?
+  guardrail_policies             guardrail_policies              @relation(fields: [policy_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_detection_policy")
+  guardrail_transformation_rules guardrail_transformation_rules?
 }
 
 model guardrail_transformation_rules {
-  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  policy_id          String             @db.Uuid
-  type               String
-  name               String
-  action             String
-  enabled            Boolean?           @default(true)
-  config             Json?
-  priority           Int?
-  guardrail_policies guardrail_policies @relation(fields: [policy_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_transformation_policy")
+  id                        String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  detection_rule_id         String                    @unique @db.Uuid
+  type                      String
+  name                      String
+  action                    String
+  enabled                   Boolean?                  @default(true)
+  config                    Json?
+  priority                  Int?
+  guardrail_detection_rules guardrail_detection_rules @relation(fields: [detection_rule_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_transformation_detection")
 }
 
 enum member_role {

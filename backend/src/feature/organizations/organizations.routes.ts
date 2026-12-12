@@ -114,9 +114,6 @@ organizationsRouter.delete("/:id", async (req, res) => {
       await transaction.guardrail_detection_rules.deleteMany({
         where: { policy_id: { in: policyIds } },
       });
-      await transaction.guardrail_transformation_rules.deleteMany({
-        where: { policy_id: { in: policyIds } },
-      });
       await transaction.guardrail_policies.deleteMany({ where: { organization_id: id } });
       await transaction.organizations.delete({ where: { id } });
     });

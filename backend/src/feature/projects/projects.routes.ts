@@ -60,8 +60,7 @@ projectsRouter.get("/:id", async (req, res) => {
         organizations: true,
         guardrail_policies: {
           include: {
-            guardrail_detection_rules: true,
-            guardrail_transformation_rules: true,
+            guardrail_detection_rules: { include: { guardrail_transformation_rules: true } },
           },
         },
         routing_rules: true,
@@ -127,9 +126,6 @@ projectsRouter.delete("/:id", async (req, res) => {
           where: { guardrail_policy_id: policy.id },
         });
         await transaction.guardrail_detection_rules.deleteMany({
-          where: { policy_id: policy.id },
-        });
-        await transaction.guardrail_transformation_rules.deleteMany({
           where: { policy_id: policy.id },
         });
         await transaction.guardrail_policies.delete({ where: { id: policy.id } });
