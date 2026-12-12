@@ -3,6 +3,7 @@
 import axios from "axios";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import instance from "@/services/api-client";
 
 type LoginResponse = {
@@ -14,6 +15,7 @@ type LoginResponse = {
 };
 
 export default function Home() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +34,8 @@ export default function Home() {
       });
 
       setMessage(`Welcome back, ${response.data.user.name}.`);
+      window.sessionStorage.setItem("trustforge-user", JSON.stringify(response.data.user));
+      router.push("/dashboard");
     } catch (error: unknown) {
       if (axios.isAxiosError<{ error?: string }>(error)) {
         setMessage(error.response?.data?.error ?? "Unable to sign in. Please try again.");

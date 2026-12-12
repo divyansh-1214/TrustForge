@@ -19,8 +19,8 @@ export type DashboardNavItem = {
 
 export const dashboardNavigation: DashboardNavItem[] = [
   { label: "Overview", href: "/dashboard", icon: CircleGauge },
-  { label: "Guardrails", href: "/dashboard/guardrails", icon: ShieldCheck },
   { label: "Projects", href: "/dashboard/projects", icon: PanelsTopLeft },
+  { label: "Guardrails", href: "/dashboard/guardrails", icon: ShieldCheck },
   { label: "Providers", href: "/dashboard/providers", icon: Boxes },
   { label: "Routing rules", href: "/dashboard/routing", icon: Route },
   { label: "API keys", href: "/dashboard/api-keys", icon: KeyRound },

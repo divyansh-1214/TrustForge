@@ -3,7 +3,8 @@
 import { Bell, ChevronDown, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import ThemeToggle from "../../components/theme-toggle";
 import {
   dashboardNavigation,
@@ -47,7 +48,45 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export default function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const router = useRouter();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [hasSession, setHasSession] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const storedUser = window.sessionStorage.getItem("trustforge-user");
+    if (!storedUser) {
+      router.replace("/");
+      return;
+    }
+
+    try {
+      JSON.parse(storedUser);
+      setHasSession(true);
+    } catch {
+      window.sessionStorage.removeItem("trustforge-user");
+      router.replace("/");
+    }
+  }, [router]);
+
+  function handleSignOut() {
+    window.sessionStorage.removeItem("trustforge-user");
+    router.replace("/");
+  }
+
+  let userName = "Jordan Davis";
+  if (typeof window !== "undefined") {
+    const storedUser = window.sessionStorage.getItem("trustforge-user");
+    if (storedUser) {
+      try {
+        const user = JSON.parse(storedUser) as { name?: string };
+        if (user.name) userName = user.name;
+      } catch {
+        userName = "Jordan Davis";
+      }
+    }
+  }
+
+  if (hasSession !== true) return null;
 
   return (
     <div className="dashboard-shell">
@@ -80,7 +119,7 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
 
         <div className="dashboard-sidebar-footer">
           <div className="dashboard-status"><span /> All systems operational</div>
-          <button className="dashboard-logout" type="button">
+          <button className="dashboard-logout" type="button" onClick={handleSignOut}>
             <LogOut aria-hidden="true" />
             <span>Sign out</span>
           </button>
@@ -113,7 +152,7 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
               <Bell aria-hidden="true" />
               <span className="notification-dot" />
             </button>
-            <div className="dashboard-user"><span className="dashboard-user-avatar">JD</span><span>Jordan Davis</span><ChevronDown aria-hidden="true" /></div>
+            <div className="dashboard-user"><span className="dashboard-user-avatar">{userName.slice(0, 2).toUpperCase()}</span><span>{userName}</span><ChevronDown aria-hidden="true" /></div>
           </div>
         </header>
         <main className="dashboard-content">{children}</main>
