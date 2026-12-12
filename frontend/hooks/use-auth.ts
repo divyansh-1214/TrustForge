@@ -1,15 +1,25 @@
-import { useState, useEffect } from 'react';
-import instance from '../services/api-client';
+import { useCallback, useState } from "react";
+import instance from "../services/api-client";
 
-function authProvider() {
-  const [user, setUser] = useState(null);
+type AuthUser = {
+  id: string;
+  email: string;
+  name: string;
+};
 
-  const getUser = async () => {
+export function useAuth() {
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  const getUser = useCallback(async () => {
     try {
-      const response = await instance.get('user');
-      setUser(response.data);
-    } catch (error) {
-      console.log(error)
-      }
-  }
+      const response = await instance.get<{ user: AuthUser }>("/user");
+      setUser(response.data.user);
+      return response.data.user;
+    } catch {
+      setUser(null);
+      return null;
+    }
+  }, []);
+
+  return { user, getUser };
 }

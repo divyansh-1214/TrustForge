@@ -1,78 +1,127 @@
 'use client'
-import Image from "next/image";
+
+import axios from "axios";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { FormEvent, useState } from "react";
 import instance from "@/services/api-client";
-import { useEffect } from "react";
+
+type LoginResponse = {
+  success: boolean;
+  user: {
+    name: string;
+    email: string;
+  };
+};
+
 export default function Home() {
-  useEffect(() => {
-    const getData = async () => {
-      return await instance.get('/');
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await instance.post<LoginResponse>("/v1/auth/login", {
+        email,
+        password,
+      });
+
+      setMessage(`Welcome back, ${response.data.user.name}.`);
+    } catch (error: unknown) {
+      if (axios.isAxiosError<{ error?: string }>(error)) {
+        setMessage(error.response?.data?.error ?? "Unable to sign in. Please try again.");
+      } else {
+        setMessage("Unable to sign in. Please try again.");
+      }
+    } finally {
+      setIsSubmitting(false);
     }
-    const res = getData()
-    console.log(res)
-  },[])
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+    <main className="login-shell">
+      <section className="login-visual" aria-label="TrustForge platform overview">
+        <div className="visual-topbar">
+          <a className="brand" href="#" aria-label="TrustForge home">
+            <span className="brand-icon"><ShieldCheck className="brand-mark" aria-hidden="true" /></span>
+            <span>trustforge</span>
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          <span className="status-pill"><span className="status-dot" /> Systems operational</span>
         </div>
-      </main>
-    </div>
+
+        <div className="visual-content">
+          <div className="eyebrow"><span /> Secure by design</div>
+          <h1>Build with confidence.<br /><em>Ship with trust.</em></h1>
+          <p className="visual-copy">Your secure command center for building, monitoring, and scaling AI you can stand behind.</p>
+
+          <div className="signal-card">
+            <div className="signal-card-header">
+              <div>
+                <span className="card-label">Trust index</span>
+                <strong>98.4<span>/100</span></strong>
+              </div>
+              <span className="trend">+12.8% <small>this month</small></span>
+            </div>
+            <div className="chart" aria-hidden="true">
+              <div className="chart-grid" />
+              <svg viewBox="0 0 420 112" preserveAspectRatio="none" fill="none">
+                <defs>
+                  <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#b7efc5" stopOpacity=".25" />
+                    <stop offset="1" stopColor="#b7efc5" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 96C22 92 31 83 51 86s25-22 45-17 24 17 41 4 26-9 43-22 31 8 46-3 20-20 37-17 28 23 43 10 27-19 39-14 22 17 33 8 27-20 42-24v91H0V96Z" fill="url(#chartFill)" />
+                <path d="M0 96C22 92 31 83 51 86s25-22 45-17 24 17 41 4 26-9 43-22 31 8 46-3 20-20 37-17 28 23 43 10 27-19 39-14 22 17 33 8 27-20 42-24" stroke="#b7efc5" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="420" cy="32" r="4" fill="#b7efc5" />
+              </svg>
+            </div>
+            <div className="chart-axis"><span>01 Jun</span><span>08 Jun</span><span>15 Jun</span><span>22 Jun</span><span>Today</span></div>
+          </div>
+        </div>
+
+        <div className="visual-footer"><span>© 2025 TrustForge</span><span>Privacy</span><span>Security</span><span>Help center <ArrowRight aria-hidden="true" /></span></div>
+      </section>
+
+      <section className="login-panel">
+        <div className="mobile-brand brand"><span className="brand-icon"><ShieldCheck className="brand-mark" aria-hidden="true" /></span><span>trustforge</span></div>
+        <div className="login-card">
+          <div className="login-heading">
+            <span className="welcome-label">MEMBER PORTAL</span>
+            <h2>Welcome back</h2>
+            <p>Sign in to continue to your workspace.</p>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="email">Work email</label>
+            <div className="input-wrap">
+              <Mail aria-hidden="true" />
+              <input id="email" name="email" type="email" autoComplete="email" placeholder="you@company.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            </div>
+
+            <div className="label-row"><label htmlFor="password">Password</label><a href="#forgot">Forgot password?</a></div>
+            <div className="input-wrap">
+              <LockKeyhole aria-hidden="true" />
+              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+              <button className="icon-button" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+            </div>
+
+            <label className="remember"><input type="checkbox" /> <span>Keep me signed in for 30 days</span></label>
+            <button className="submit-button" type="submit" disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign in"} {!isSubmitting && <ArrowRight aria-hidden="true" />}</button>
+            {message && <p className="form-message" role="status">{message}</p>}
+          </form>
+
+          <div className="divider"><span>or continue with</span></div>
+          <button className="sso-button" type="button"><span className="google-mark">G</span> Continue with Google</button>
+          <p className="signup-copy">Need an account? <a href="#contact">Contact your workspace admin</a></p>
+        </div>
+        <p className="panel-footer">Protected by TrustForge <span>•</span> SOC 2 compliant infrastructure</p>
+      </section>
+    </main>
   );
 }

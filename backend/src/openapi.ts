@@ -103,6 +103,7 @@ const rawOpenApiSpec = {
   tags: [
     { name: "Organizations" },
     { name: "Users" },
+    { name: "Authentication" },
     { name: "Members" },
     { name: "Projects" },
     { name: "Providers" },
@@ -130,6 +131,18 @@ const rawOpenApiSpec = {
     "/users": {
       ...readCollection("List users; password hashes are never returned"),
       ...createResource("Create a user", "UserInput"),
+    },
+    "/auth/login": {
+      post: {
+        summary: "Authenticate a user",
+        requestBody: requestBody("LoginInput"),
+        responses: {
+          "200": { description: "User authenticated successfully." },
+          "400": { description: "The request contains invalid input." },
+          "401": { description: "The email or password is invalid." },
+          "500": { description: "An unexpected server error occurred." },
+        },
+      },
     },
     "/users/{id}": {
       ...readResource("Get a user"),
@@ -308,6 +321,14 @@ const rawOpenApiSpec = {
           name: { type: "string" },
         },
         required: ["email", "password", "name"],
+      },
+      LoginInput: {
+        type: "object",
+        properties: {
+          email: { type: "string", format: "email" },
+          password: { type: "string", format: "password" },
+        },
+        required: ["email", "password"],
       },
       UserUpdate: {
         type: "object",
@@ -601,6 +622,7 @@ const rawOpenApiSpec = {
 const pathTags: Record<string, string> = {
   "/organizations": "Organizations",
   "/users": "Users",
+  "/auth": "Authentication",
   "/members": "Members",
   "/projects": "Projects",
   "/products": "Projects",

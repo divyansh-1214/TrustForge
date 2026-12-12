@@ -16,6 +16,7 @@ import routingRulesRouter from './feature/routingRules/routingRules.routes.js';
 import apiKeysRouter from './feature/apiKeys/apiKeys.routes.js';
 import usageLogsRouter from './feature/usageLogs/usageLogs.routes.js';
 import classifyRoutes from './feature/classify/classify.routes.js';
+import authRouter from './feature/auth/auth.routes.js';
 import swaggerUi from 'swagger-ui-express';
 import openApiSpec from './openapi.js';
 
@@ -40,6 +41,7 @@ app.use('/v1/routing-rules', routingRulesRouter);
 app.use('/v1/api-keys', apiKeysRouter);
 app.use('/v1/usage-logs', usageLogsRouter);
 app.use('/v1/classify', classifyRoutes);
+app.use('/v1/auth', authRouter);
 app.get('/docs/openapi.json', (_req, res) => {
   res.json(openApiSpec);
 });
