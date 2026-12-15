@@ -17,9 +17,10 @@ import apiKeysRouter from './feature/apiKeys/apiKeys.routes.js';
 import usageLogsRouter from './feature/usageLogs/usageLogs.routes.js';
 import classifyRoutes from './feature/classify/classify.routes.js';
 import authRouter from './feature/auth/auth.routes.js';
+import maskRouter from './feature/mask/mask.routes.js';
 import swaggerUi from 'swagger-ui-express';
 import openApiSpec from './openapi.js';
-
+import axios from 'axios';
 config();
 const frontendUrl = process.env.FRONTEND_URL;
 const app = express();
@@ -42,6 +43,8 @@ app.use('/v1/api-keys', apiKeysRouter);
 app.use('/v1/usage-logs', usageLogsRouter);
 app.use('/v1/classify', classifyRoutes);
 app.use('/v1/auth', authRouter);
+app.use('/v1/mask', maskRouter);
+
 app.get('/docs/openapi.json', (_req, res) => {
   res.json(openApiSpec);
 });

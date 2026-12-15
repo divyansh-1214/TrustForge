@@ -23,11 +23,10 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 
 def classify_safety(test: str, rules: list[SafetyRule]) -> str:
     print(rules)
-    rulesName = [];
-    configs = list[dict[any, any]];
+    rulesName = []
+    configs = list[dict[any, any]]
     for rule in rules:
-        rulesName.append(rule.name);
-
+        rulesName.append(rule.name)
 
     response = client.chat.completions.create(
         model=MODEL_NAME,

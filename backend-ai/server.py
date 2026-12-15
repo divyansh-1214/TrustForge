@@ -3,13 +3,14 @@ from pprint import pprint
 from typing import Any
 from unittest import result
 
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.detector.presidio_detector import detect_presidio
 from app.detector.regex_detector import detect_regex
 from app.masking.masker import mask_text, merge_entities, unmask_text
 from app.schemas import MaskRequest, MaskResponse, SafetyRequest, SafetyRule
 from app.services.groq_service import classify_safety
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="TrustForge PII Engine",
@@ -42,30 +43,21 @@ def health():
     return {"status": "healthy"}
 
 
-@app.post("/mask", response_model=MaskResponse)
+@app.post("/v1/mask", response_model=MaskResponse)
 def mask(request: MaskRequest):
-
     text = request.text
-
     if not text.strip():
         raise HTTPException(status_code=400, detail="Text cannot be empty")
-
     regex_entities = detect_regex(text)
-
     presidio_entities = detect_presidio(text)
-
     entities = merge_entities(regex_entities, presidio_entities)
-
     masked_text, mapping = mask_text(text, entities)
-
     request_id = str(len(mapping_store) + 1)
-
     mapping_store[request_id] = mapping
-
     return {"masked_text": masked_text, "entities": entities}
 
 
-@app.post("/unmask")
+@app.post("/v1/unmask")
 def unmask(request_id: str, text: str):
 
     mapping = mapping_store.get(request_id)

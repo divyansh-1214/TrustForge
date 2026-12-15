@@ -28,6 +28,12 @@ const actions = [
   { value: "flag", label: "Flag", description: "Allow the request and create a review event." },
 ] as const;
 
+const transformationTypes = [
+  { value: "mask", label: "Mask", description: "Replace detected values with a safe placeholder." },
+  { value: "remove", label: "Remove", description: "Remove detected values from the request." },
+  { value: "tokenize", label: "Tokenize", description: "Replace detected values with a reversible token." },
+] as const;
+
 export default function PiiRulesPage() {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [organizationId, setOrganizationId] = useState("");
@@ -38,6 +44,9 @@ export default function PiiRulesPage() {
   const [action, setAction] = useState<(typeof actions)[number]["value"]>("redact");
   const [threshold, setThreshold] = useState("0.8");
   const [enabled, setEnabled] = useState(true);
+  const [transformationType, setTransformationType] = useState<(typeof transformationTypes)[number]["value"]>("mask");
+  const [transformationRuleName, setTransformationRuleName] = useState("Mask detected personal information");
+  const [transformationAction, setTransformationAction] = useState<(typeof actions)[number]["value"]>("redact");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -89,7 +98,9 @@ export default function PiiRulesPage() {
 
     setIsSaving(true);
     try {
-      await instance.post("/v1/guardrail-policies", {
+      const policyResponse = await instance.post<{
+        guardrailPolicy?: { guardrail_detection_rules?: Array<{ id: string }> };
+      }>("/v1/guardrail-policies", {
         organization_id: organizationId,
         project_id: projectId,
         name: policyName,
@@ -106,9 +117,23 @@ export default function PiiRulesPage() {
             priority: 1,
           },
         ],
-        guardrail_transformation_rules: [],
       });
-      setMessage({ type: "success", text: "PII protection policy created successfully." });
+
+      const detectionRuleId = policyResponse.data.guardrailPolicy?.guardrail_detection_rules?.[0]?.id;
+      if (!detectionRuleId) {
+        throw new Error("The detection rule ID was not returned by the policy API.");
+      }
+
+      await instance.post("/v1/guardrail-transformation-rules", {
+        detection_rule_id: detectionRuleId,
+        type: transformationType,
+        name: transformationRuleName,
+        action: transformationAction,
+        enabled,
+        config: {},
+        priority: 1,
+      });
+      setMessage({ type: "success", text: "PII protection policy and transformation rule created successfully." });
     } catch (error: unknown) {
       const apiError = axios.isAxiosError<ApiError>(error) ? error.response?.data?.error : undefined;
       setMessage({ type: "error", text: apiError ?? "Unable to create the PII protection policy." });
@@ -158,6 +183,11 @@ export default function PiiRulesPage() {
           <label className="rule-field"><span>Confidence threshold <CircleHelp aria-label="A higher threshold requires greater confidence before the rule is applied." /></span><div className="threshold-input"><input type="number" min="0" max="1" step="0.05" value={threshold} onChange={(event) => setThreshold(event.target.value)} required /><small>0–1</small></div></label>
           <label className="rule-toggle"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /><span><strong>Enable this rule immediately</strong><small>Requests will be evaluated as soon as the policy is active.</small></span></label>
 
+          <div className="rule-section-heading rule-section-spaced"><span className="rule-step">03</span><div><h2>Transformation rule</h2><p>Choose how detected PII should be transformed before forwarding the request.</p></div></div>
+          <label className="rule-field"><span>Rule name</span><input value={transformationRuleName} onChange={(event) => setTransformationRuleName(event.target.value)} placeholder="Mask detected personal information" required /></label>
+          <label className="rule-field"><span>Transformation type</span><div className="rule-select-wrap"><select value={transformationType} onChange={(event) => setTransformationType(event.target.value as (typeof transformationTypes)[number]["value"])}>{transformationTypes.map((item) => <option key={item.value} value={item.value}>{item.label} — {item.description}</option>)}</select><ChevronDown aria-hidden="true" /></div></label>
+          <fieldset className="rule-field action-field"><legend>Transformation action</legend><div className="action-options">{actions.map((item) => <label className={`action-option${transformationAction === item.value ? " selected" : ""}`} key={`transformation-${item.value}`}><input type="radio" name="transformation-action" value={item.value} checked={transformationAction === item.value} onChange={() => setTransformationAction(item.value)} /><span><strong>{item.label}</strong><small>{item.description}</small></span></label>)}</div></fieldset>
+
           <div className="rule-form-footer"><Link href="/dashboard">Cancel</Link><button className="dashboard-primary-button" type="submit" disabled={isSaving || isLoading}>{isSaving && <LoaderCircle className="button-spinner" aria-hidden="true" />}{isSaving ? "Saving policy..." : "Create PII policy"}</button></div>
         </form>
 
@@ -165,6 +195,7 @@ export default function PiiRulesPage() {
           <div className="panel-kicker">Live preview</div><h2>{policyName || "PII protection"}</h2><p>{description || "Your policy description will appear here."}</p>
           <div className="preview-divider" />
           <div className="preview-rule"><span className="preview-rule-icon"><ShieldCheck aria-hidden="true" /></span><div><strong>{ruleName || "Detection rule"}</strong><small>PII detection · {action}</small></div><span className="preview-enabled">{enabled ? "Active" : "Draft"}</span></div>
+          <div className="preview-rule"><span className="preview-rule-icon"><ShieldCheck aria-hidden="true" /></span><div><strong>{transformationRuleName || "Transformation rule"}</strong><small>{transformationType} · {transformationAction}</small></div><span className="preview-enabled">{enabled ? "Active" : "Draft"}</span></div>
           <div className="preview-tip"><CircleHelp aria-hidden="true" /><p><strong>About PII detection</strong><br />This rule is sent to the TrustForge safety service to detect sensitive personal information before it reaches your model.</p></div>
         </aside>
       </div>
